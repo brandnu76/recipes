@@ -1,5 +1,5 @@
 /* Carroll Lowcountry Table — offline cache for kitchen use on GitHub Pages */
-const CACHE = "carroll-lowcountry-v91";
+const CACHE = "carroll-lowcountry-v92";
 const SHELL = [
   "./",
   "./index.html",
