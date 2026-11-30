@@ -185,6 +185,8 @@ Import URL pattern after GitHub Pages:
 - [High-Protein Banana Pudding](high-protein-banana-pudding.html)
 - [High-Protein Strawberry Shortcake](high-protein-strawberry-shortcake.html)
 - [Strawberry Cheesecake Protein Fluff Cups](strawberry-cheesecake-protein-fluff-cups.html)
+- [Homemade Vanilla Extract](homemade-vanilla-extract.html)
+- [Vanilla Bean Paste](vanilla-bean-paste.html)
 ## Legal
 
 © 2026 Brandon Carroll. All rights reserved. See [copyright.html](copyright.html) and [COPYRIGHT.md](COPYRIGHT.md).
