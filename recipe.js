@@ -411,6 +411,145 @@
     }
   }
 
+  // --- Made it: date + keep/fine/drop, this device only (clt:made:<slug>) ---
+  // Injected into the toolbar (no itemprop), same as Save. Print and cook mode
+  // hide the toolbar. made-log.js owns the storage format.
+  const made = window.CLTMade;
+  if (slug && toolbar && made && /^[a-z0-9-]+$/.test(slug)) {
+    const box = document.createElement("div");
+    box.className = "made-log no-print";
+    box.setAttribute("role", "group");
+    box.setAttribute("aria-label", "Made it");
+    const madeBtn = document.createElement("button");
+    madeBtn.type = "button";
+    madeBtn.className = "toolbar-btn made-btn";
+    madeBtn.setAttribute("data-action", "made-it");
+    madeBtn.textContent = "Made it";
+    const summary = document.createElement("p");
+    summary.className = "made-summary";
+    summary.id = "made-log-summary";
+    madeBtn.setAttribute("aria-describedby", "made-log-summary");
+    const rates = document.createElement("div");
+    rates.className = "made-rates";
+    rates.setAttribute("role", "group");
+    rates.setAttribute("aria-label", "Rating");
+    const rateBtns = {};
+    ["keep", "fine", "drop"].forEach((r) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "toolbar-btn made-rate";
+      b.setAttribute("data-made-rate", r);
+      b.textContent = r.charAt(0).toUpperCase() + r.slice(1);
+      rateBtns[r] = b;
+      rates.appendChild(b);
+    });
+    const removeBtn = document.createElement("button");
+    removeBtn.type = "button";
+    removeBtn.className = "toolbar-btn made-remove";
+    removeBtn.setAttribute("data-made-remove", "");
+    removeBtn.textContent = "Remove last";
+    removeBtn.setAttribute("aria-label", "Remove the last Made it entry");
+    const live = document.createElement("p");
+    live.className = "visually-hidden";
+    live.setAttribute("aria-live", "polite");
+    live.setAttribute("aria-atomic", "true");
+    box.appendChild(madeBtn);
+    box.appendChild(summary);
+    box.appendChild(rates);
+    box.appendChild(removeBtn);
+    box.appendChild(live);
+    toolbar.appendChild(box);
+
+    let pending = false;
+    const ls = window.localStorage;
+    const say = (t) => { live.textContent = ""; live.textContent = t; };
+    const paint = () => {
+      const entries = made.read(ls, slug);
+      const last = entries[entries.length - 1];
+      const loggedToday = !!(last && last.d === made.today());
+      madeBtn.setAttribute("aria-pressed", loggedToday ? "true" : "false");
+      madeBtn.title = loggedToday ? "Logged today on this device. Change the rating or remove it." : "Log that you made this today";
+      summary.textContent = pending
+        ? "Choose keep, fine, or drop for today."
+        : made.sentence(entries.length, last ? made.formatDate(last.d) : "");
+      ["keep", "fine", "drop"].forEach((r) => {
+        const on = !pending && !!last && last.r === r;
+        const b = rateBtns[r];
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+        if (!entries.length || pending || (last && last.d === made.today() && !on)) {
+          b.setAttribute("aria-label", (pending || !entries.length ? "Log today as " : "Rate today as ") + r);
+        } else if (last && last.d !== made.today()) {
+          b.setAttribute("aria-label", "Change the last rating to " + r);
+        } else {
+          b.setAttribute("aria-label", "Rated " + r + ". Already selected.");
+        }
+      });
+      removeBtn.hidden = entries.length === 0;
+    };
+    paint();
+    madeBtn.addEventListener("click", () => {
+      const entries = made.read(ls, slug);
+      const last = entries[entries.length - 1];
+      if (pending) {
+        pending = false;
+        paint();
+        say("Didn't log today. " + summary.textContent);
+        return;
+      }
+      if (last && last.d === made.today()) {
+        paint();
+        say("Already logged today. Change the rating or remove the last entry. " + summary.textContent);
+        const current = rates.querySelector('[aria-pressed="true"]') || rateBtns.keep;
+        current.focus();
+        return;
+      }
+      pending = true;
+      paint();
+      say("Choose keep, fine, or drop to log today.");
+      rateBtns.keep.focus();
+    });
+    Object.keys(rateBtns).forEach((r) => {
+      rateBtns[r].addEventListener("click", () => {
+        const entries = made.read(ls, slug);
+        const last = entries[entries.length - 1];
+        const day = made.today();
+        const result = (pending || !last || last.d === day)
+          ? made.log(ls, slug, r, day)
+          : made.setLastRating(ls, slug, r, day);
+        if (!result) {
+          say("Made it isn't available in this browser mode.");
+          return;
+        }
+        const added = result.action === "added";
+        pending = false;
+        paint();
+        say((added ? "Logged today as " + r + ". " : "Rated the last time as " + r + ". ") + summary.textContent);
+      });
+    });
+    removeBtn.addEventListener("click", () => {
+      const result = made.removeLast(ls, slug);
+      if (!result) {
+        say("Made it isn't available in this browser mode.");
+        return;
+      }
+      pending = false;
+      paint();
+      say(result.action === "removed" ? "Removed the last Made it entry. " + summary.textContent : "Nothing to remove.");
+      madeBtn.focus();
+    });
+    box.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && pending) {
+        pending = false;
+        paint();
+        say("Didn't log today.");
+        madeBtn.focus();
+      }
+    });
+    window.addEventListener("storage", (e) => {
+      if (e.key === made.key(slug)) { pending = false; paint(); }
+    });
+  }
+
   // --- My notes: private, device-local notes per recipe ---
   // Like the margin of a cookbook: "used 2 tbsp honey", "pull at 128°F".
   // Stored only in this browser's localStorage, never sent anywhere. Added

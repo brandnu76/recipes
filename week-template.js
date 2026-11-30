@@ -2,7 +2,9 @@
    One tap plans a cook-twice week: Tuesday and Thursday get a double-batch dinner
    (about 75 minutes or less), Wednesday and Friday become leftover nights.
    Uses the same device-only calendar (clt-meal-calendar-v1); it only ADDS entries
-   and never replaces anything already planned. Nothing syncs or leaves this device. */
+   and never replaces anything already planned. Nothing syncs or leaves this device.
+   Dishes rated Keep in the Made it log (clt:made:<slug>) are suggested first.
+   Drop dishes stay in the list, at the bottom, and are left out of the ideas. */
 "use strict";
 (function (root) {
   const MAX_MIN = 75;
@@ -40,30 +42,42 @@
   function hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
   // Order candidates for a week: dishes not cooked lately come first, with a
   // per-week shuffle so suggestions change week to week but stay put on reload.
-  function rank(cands, entries, sun) {
+  // ratings: {slug: "keep"|"fine"|"drop"} from the Made it log. Optional.
+  // Keep comes first, Drop last. Inside a band, a dish planned in the last
+  // three weeks goes behind one that hasn't.
+  function rank(cands, entries, sun, ratings) {
     const last = {};
     (entries || []).forEach((e) => { if (e && e.slug && e.date < addDays(sun, 7) && (!last[e.slug] || e.date > last[e.slug])) last[e.slug] = e.date; });
     const recentCut = addDays(sun, -21);
+    const band = (slug) => {
+      const r = ratings && ratings[slug];
+      if (r === "drop") return 2;
+      if (r === "keep") return 0;
+      return 1;
+    };
     return cands.slice().sort((a, b) => {
+      const ba = band(a.slug), bb = band(b.slug);
+      if (ba !== bb) return ba - bb;
       const ra = last[a.slug] && last[a.slug] >= recentCut ? 1 : 0, rb = last[b.slug] && last[b.slug] >= recentCut ? 1 : 0;
       if (ra !== rb) return ra - rb;
       return hash(sun + a.slug) - hash(sun + b.slug);
     });
   }
-  // Next idea in ranked order after `current`, skipping `avoid` slugs and, when it
-  // can, the protein of the other night so Tuesday and Thursday differ.
-  function nextIdea(ranked, current, avoid, avoidProtein) {
+  // Next idea in ranked order after `current`, skipping `avoid` slugs, Drop
+  // ratings, and, when it can, the protein of the other night.
+  function nextIdea(ranked, current, avoid, avoidProtein, ratings) {
     if (!ranked.length) return null;
     const start = current ? ranked.findIndex((c) => c.slug === current) + 1 : 0;
-    const ok = (c, strict) => c.slug !== current && (avoid || []).indexOf(c.slug) === -1 && (!strict || !avoidProtein || c.protein !== avoidProtein);
+    const dropped = (c) => !!(ratings && ratings[c.slug] === "drop");
+    const ok = (c, strict) => c.slug !== current && (avoid || []).indexOf(c.slug) === -1 && !dropped(c) && (!strict || !avoidProtein || c.protein !== avoidProtein);
     for (const strict of [true, false]) {
       for (let i = 0; i < ranked.length; i++) { const c = ranked[(start + i) % ranked.length]; if (ok(c, strict)) return c; }
     }
     return null;
   }
-  function suggestPair(ranked) {
-    const tue = nextIdea(ranked, null, [], null);
-    const thu = tue ? nextIdea(ranked, null, [tue.slug], tue.protein) : null;
+  function suggestPair(ranked, ratings) {
+    const tue = nextIdea(ranked, null, [], null, ratings);
+    const thu = tue ? nextIdea(ranked, null, [tue.slug], tue.protein, ratings) : null;
     return { tue, thu };
   }
   const dinnersOn = (entries, date) => (entries || []).filter((e) => e && e.date === date && e.slot === "Dinner");
@@ -118,7 +132,7 @@
   const short = (d) => parseYmd(d).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
   const preview = $("[data-wk-preview]");
   const weekLabel = $("[data-wk-week]");
-  let cands = [], ranked = [], picks = { tue: null, thu: null }, week = null, lastDone = null, loaded = null;
+  let cands = [], ranked = [], picks = { tue: null, thu: null }, week = null, lastDone = null, loaded = null, ratings = {};
 
   function currentWeek() { return weekOf(cal.ui ? cal.ui.selected() : ymd(new Date())); }
   function updateLabel() { const w = currentWeek(); if (w) weekLabel.textContent = "Week of " + short(w.sun) + " – " + short(w.sat) + ". Pick a day on the calendar to choose a different week."; }
@@ -154,7 +168,12 @@
       const id = "wk-" + cookKey;
       const lab = el("label", "wk-label", dayName + " dinner (double batch, " + MAX_MIN + " min or less)"); lab.htmlFor = id;
       const sel = el("select", "wk-select"); sel.id = id;
-      cands.forEach((c) => { const o = el("option", null, c.title + " — " + c.t + " min"); o.value = c.slug; sel.appendChild(o); });
+      const list = ranked.length ? ranked : cands;
+      if (!picks[cookKey]) { const blank = el("option", null, "Choose a dinner"); blank.value = ""; sel.appendChild(blank); }
+      list.forEach((c) => {
+        const tag = ratings[c.slug] === "keep" ? " · cook again" : ratings[c.slug] === "drop" ? " · won't make again" : "";
+        const o = el("option", null, c.title + " — " + c.t + " min" + tag); o.value = c.slug; sel.appendChild(o);
+      });
       if (picks[cookKey]) sel.value = picks[cookKey].slug;
       sel.addEventListener("change", () => { picks[cookKey] = cands.find((c) => c.slug === sel.value) || null; renderPreview(); say(dayName + ": " + (picks[cookKey] ? picks[cookKey].title : "none")); });
       const row = el("div", "wk-pick-row");
@@ -164,8 +183,9 @@
       again.setAttribute("aria-label", "Another idea for " + dayName);
       again.addEventListener("click", () => {
         const o = picks[other];
-        const n = nextIdea(ranked, picks[cookKey] && picks[cookKey].slug, o ? [o.slug] : [], o && o.protein);
+        const n = nextIdea(ranked, picks[cookKey] && picks[cookKey].slug, o ? [o.slug] : [], o && o.protein, ratings);
         if (n) { picks[cookKey] = n; renderPreview(); say(dayName + ": " + n.title); const s = $("#" + id); if (s) s.focus(); }
+        else say("No other dinner you'd make again.");
       });
       row.appendChild(again);
       if (picks[cookKey]) { const a = el("a", "wk-view", "View recipe"); a.href = picks[cookKey].slug + ".html"; row.appendChild(a); }
@@ -230,8 +250,10 @@
     lastDone = null;
     say("Loading quick dinners…");
     load().then(() => {
-      ranked = rank(cands, cal.load(ls), week.sun);
-      picks = suggestPair(ranked);
+      const made = root.CLTMade;
+      ratings = made && typeof made.ratingMap === "function" ? made.ratingMap(ls) : {};
+      ranked = rank(cands, cal.load(ls), week.sun, ratings);
+      picks = suggestPair(ranked, ratings);
       preview.hidden = false; renderPreview();
       say("Week template for the week of " + short(week.sun) + ". Review Tuesday and Thursday, then add to your calendar.");
       const f = preview.querySelector("select, .wk-apply"); if (f) f.focus();

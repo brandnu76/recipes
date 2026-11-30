@@ -2991,3 +2991,69 @@ body.cook-mode .recipe-alt-cue { display: none; }
   .wk-start-row .toolbar-btn, .wk-actions .toolbar-btn { flex: 1 1 100%; }
 }
 @media print { .wk-card { display: none !important; } }
+
+/* Made it log (recipe toolbar) and Cook again (All recipes). Append-only, Nov 30 2026.
+   Lives in the toolbar, so cook mode and print already hide it with the other chrome.
+   These rules repeat that and style the control. */
+.made-log {
+  flex: 1 1 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.5rem;
+  margin-top: 0.35rem;
+}
+.made-log .toolbar-btn {
+  min-height: 2.75rem;
+}
+.made-summary {
+  flex: 1 1 12rem;
+  margin: 0;
+  color: var(--cream);
+  font-size: 0.95rem;
+  line-height: 1.35;
+}
+.made-rates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.made-btn[aria-pressed="true"],
+.made-rate[aria-pressed="true"] {
+  border-color: rgba(168, 191, 138, 0.9);
+  background: rgba(79, 100, 60, 0.4);
+  color: var(--cream);
+}
+.made-remove {
+  color: var(--cream-muted);
+  border-style: dashed;
+}
+.made-log [hidden] { display: none !important; }
+.card-made {
+  position: absolute;
+  top: 0.55rem;
+  left: 0.55rem;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+  background: rgba(18, 15, 13, 0.88);
+  border: 1px solid rgba(168, 191, 138, 0.85);
+  color: #f6efe6;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  pointer-events: none;
+}
+body.cook-mode .made-log { display: none !important; }
+@media (max-width: 520px) {
+  .made-log .toolbar-btn { flex: 1 1 auto; }
+  .made-summary { flex-basis: 100%; }
+}
+@media print {
+  .made-log,
+  .card-made,
+  .again-chip { display: none !important; }
+}
