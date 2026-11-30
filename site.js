@@ -129,7 +129,7 @@ const cltSaved = (function () {
     timeRow = document.createElement("div");
     timeRow.className = "filter-row time-row";
     timeRow.setAttribute("role", "toolbar");
-    timeRow.setAttribute("aria-label", "Filter by total time");
+    timeRow.setAttribute("aria-label", "Filter by total time and dishes to cook again");
     timeRow.hidden = true; // shown once times load
     TIME_OPTS.forEach(([v, label], i) => {
       const b = document.createElement("button");
@@ -148,10 +148,54 @@ const cltSaved = (function () {
     mb.setAttribute("aria-pressed", "false");
     mb.textContent = "Meatless";
     timeRow.appendChild(mb);
+    // Cook again: recipes whose last Made it rating on this device is Keep.
+    const again = document.createElement("button");
+    again.type = "button";
+    again.className = "filter-chip again-chip";
+    again.setAttribute("data-filter-again", "1");
+    again.setAttribute("aria-pressed", "false");
+    again.textContent = "Cook again";
+    again.title = "Recipes you rated Keep on this device";
+    timeRow.appendChild(again);
     filterRow.parentNode.insertBefore(timeRow, filterRow.nextSibling);
   }
   const meatlessChip = timeRow ? timeRow.querySelector("[data-filter-meatless]") : null;
+  const againChip = timeRow ? timeRow.querySelector("[data-filter-again]") : null;
   let meatlessOn = false;
+  let againOn = false;
+  let keepSet = new Set();
+  const refreshKeeps = () => {
+    const api = window.CLTMade;
+    keepSet = new Set(api && typeof api.keeps === "function" ? api.keeps(window.localStorage) : []);
+  };
+  const markMade = () => {
+    const api = window.CLTMade;
+    if (!api || typeof api.index !== "function") return;
+    const idx = api.index(window.localStorage);
+    document.querySelectorAll(".book-list a:not(.splash-cat)").forEach((a) => {
+      const info = idx[cltSaved.slugOf(a)];
+      let badge = a.querySelector(".card-made");
+      if (info && info.count) {
+        if (!badge) {
+          badge = document.createElement("span");
+          badge.className = "card-made";
+          badge.setAttribute("role", "img");
+          a.appendChild(badge);
+        }
+        badge.textContent = "Made";
+        badge.setAttribute("aria-label", "Made " + info.count + (info.count === 1 ? " time" : " times"));
+      } else if (badge) {
+        badge.remove();
+      }
+    });
+  };
+  const setAgain = (on) => {
+    againOn = !!on;
+    if (againChip) {
+      againChip.classList.toggle("is-active", againOn);
+      againChip.setAttribute("aria-pressed", againOn ? "true" : "false");
+    }
+  };
   const setMeatless = (on) => {
     meatlessOn = !!on;
     if (meatlessChip) {
@@ -160,6 +204,7 @@ const cltSaved = (function () {
     }
   };
   const meatlessOk = (a) => !meatlessOn || a.dataset.meatless === "1";
+  const againOk = (a) => !againOn || keepSet.has(cltSaved.slugOf(a));
   const setTime = (v) => {
     const chip = timeChips.find((c) => c.getAttribute("data-filter-time") === v);
     if (!chip) return false;
@@ -247,7 +292,7 @@ const cltSaved = (function () {
       const matchQ = !words.length || (phrase ? hay.includes(q) : words.every((w) => hay.includes(w)));
       const matchC =
         activeCat === "all" || (activeCat === "saved" ? savedSet.has(cltSaved.slugOf(a)) : cat === activeCat);
-      const match = matchQ && matchC && timeOk(a) && meatlessOk(a);
+      const match = matchQ && matchC && timeOk(a) && meatlessOk(a) && againOk(a);
       a.parentElement.hidden = !match;
       if (match) shown += 1;
     });
@@ -263,8 +308,14 @@ const cltSaved = (function () {
       );
     } else if (!shown && activeTime !== "any" && !timesLoaded) {
       showEmpty("");
+    } else if (!shown && againOn && !timesLoaded) {
+      showEmpty("");
     } else if (!shown && meatlessOn && !timesLoaded) {
       showEmpty("");
+    } else if (!shown && againOn && !keepSet.size) {
+      showEmpty("Nothing rated Keep yet. Open a recipe, tap Made it, then Keep.", true);
+    } else if (!shown && againOn) {
+      showEmpty("No Keep recipes match these filters. Try fewer words or turn off Cook again.", true);
     } else if (!shown && meatlessOn && activeTime === "any") {
       showEmpty("No meatless recipes match these filters. Try fewer words or turn off Meatless.", true);
     } else if (!shown && activeTime !== "any") {
@@ -282,6 +333,7 @@ const cltSaved = (function () {
         if (tc) bits.push(tc.textContent.trim());
       }
       if (meatlessOn) bits.push("Meatless");
+      if (againOn) bits.push("Cook again");
       if (q) bits.push("\u201c" + (input?.value || "").trim() + "\u201d");
       meta.textContent = bits.length
         ? shown + " recipe" + (shown === 1 ? "" : "s") + " \u00b7 " + bits.join(" \u00b7 ")
@@ -344,6 +396,14 @@ const cltSaved = (function () {
         update();
       });
     }
+    if (againChip) {
+      againChip.addEventListener("click", () => {
+        refreshKeeps();
+        setAgain(!againOn);
+        syncUrl();
+        update();
+      });
+    }
   }
 
   // Keep ?q= / ?time= / ?cat= in the address bar so a filtered view can be
@@ -357,6 +417,7 @@ const cltSaved = (function () {
       if (qv) sp.set("q", qv); else sp.delete("q");
       if (activeTime !== "any") sp.set("time", activeTime); else sp.delete("time");
       if (meatlessOn) sp.set("meatless", "1"); else sp.delete("meatless");
+      if (againOn) sp.set("again", "1"); else sp.delete("again");
       if (activeCat !== "all" && activeCat !== "saved") sp.set("cat", slugCat(activeCat)); else sp.delete("cat");
       const qs = sp.toString();
       history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + (activeCat === "saved" ? "#saved" : ""));
@@ -390,6 +451,7 @@ const cltSaved = (function () {
     if (input) input.value = "";
     setTime("any");
     setMeatless(false);
+    setAgain(false);
     const allChip = chips.find((c) => c.getAttribute("data-filter-cat") === "all");
     if (allChip) selectChip(allChip); else update();
     syncUrl();
@@ -403,6 +465,7 @@ const cltSaved = (function () {
     const tp = (params.get("time") || "").toLowerCase();
     if (tp) setTime(tp);
     if (params.get("meatless") === "1") setMeatless(true);
+    if (params.get("again") === "1") setAgain(true);
     const cp = params.get("cat");
     if (cp) {
       const want = slugCat(cp);
@@ -411,8 +474,14 @@ const cltSaved = (function () {
     }
   }
   const savedChipEl = chips.find((c) => c.getAttribute("data-filter-cat") === "saved");
+  refreshKeeps();
+  markMade();
   if (savedChipEl && location.hash === "#saved") selectChip(savedChipEl);
   else update();
+  window.addEventListener("pageshow", () => { refreshKeeps(); markMade(); update(); });
+  window.addEventListener("storage", (e) => {
+    if (!e.key || e.key.indexOf("clt:made:") === 0) { refreshKeeps(); markMade(); update(); }
+  });
 })();
 
 (function () {

@@ -53,6 +53,25 @@ test("suggestions are stable per week, differ in protein, and skip recently plan
   assert.ok(n && n.slug !== p.tue.slug && n.slug !== p.thu.slug);
 });
 
+test("suggestions favor keep and leave drop out of the ideas", () => {
+  const c = wk.candidates(cards, meta);
+  const ratings = { "cajun-chicken-pasta": "keep", "zuppa-toscana": "drop", "skillet-beef-stroganoff": "fine", "easy-chicken-and-dumplings": "keep" };
+  const recent = [{ date: "2026-11-17", slug: "cajun-chicken-pasta", slot: "Dinner" }];
+  const ranked = wk.rank(c, recent, "2026-11-22", ratings);
+  assert.equal(ranked[0].slug, "easy-chicken-and-dumplings");
+  assert.equal(ranked[1].slug, "cajun-chicken-pasta");
+  assert.equal(ranked[ranked.length - 1].slug, "zuppa-toscana");
+  const pair = wk.suggestPair(ranked, ratings);
+  assert.equal(pair.tue.slug, "easy-chicken-and-dumplings");
+  assert.notEqual(pair.thu.slug, "zuppa-toscana");
+  assert.notEqual(pair.tue.slug, pair.thu.slug);
+  const n = wk.nextIdea(ranked, pair.tue.slug, [pair.thu.slug], pair.thu.protein, ratings);
+  if (n) assert.notEqual(n.slug, "zuppa-toscana");
+  const onlyDrop = wk.suggestPair(wk.rank(c, [], "2026-11-22", Object.fromEntries(c.map((x) => [x.slug, "drop"]))), Object.fromEntries(c.map((x) => [x.slug, "drop"])));
+  assert.equal(onlyDrop.tue, null);
+  assert.equal(onlyDrop.thu, null);
+});
+
 test("planWeek adds double batches and leftover nights without replacing anything", () => {
   const w = wk.weekOf("2026-11-23");
   const picks = { tue: { slug: "zuppa-toscana", title: "Zuppa Toscana" }, thu: { slug: "cajun-chicken-pasta", title: "Cajun Chicken Pasta" } };
