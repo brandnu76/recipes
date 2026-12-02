@@ -131,7 +131,7 @@ test("All recipes offers Cook again, help explains the log, and the calendar can
   const cal = fs.readFileSync(path.join(ROOT, "calendar.html"), "utf8");
   assert.ok(cal.indexOf("made-log.js") < cal.indexOf("week-template.js"));
   const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
-  assert.match(sw, /carroll-lowcountry-v92/);
+  assert.match(sw, /carroll-lowcountry-v93/);
   assert.match(sw, /"\.\/made-log\.js"/);
   const css = fs.readFileSync(path.join(ROOT, "styles.css"), "utf8");
   assert.match(css, /\.made-log \{/);
