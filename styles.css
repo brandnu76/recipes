@@ -3057,3 +3057,111 @@ body.cook-mode .made-log { display: none !important; }
   .card-made,
   .again-chip { display: none !important; }
 }
+
+/* Fridge menu (fridge-menu.html) — one printed page, one line per day.
+   Append-only, Dec 2026. Reads the meal calendar already on this device. */
+.fridge-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 0 1.25rem;
+}
+.fridge-controls .toolbar-btn {
+  min-height: 2.75rem;
+}
+.fridge-sheet {
+  margin: 0 0 1.25rem;
+}
+.fridge-brand {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  letter-spacing: 0.04em;
+  color: var(--fire-soft);
+}
+.fridge-sheet h2 {
+  margin: 0.2rem 0 0.85rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 4vw, 2.2rem);
+  line-height: 1.15;
+}
+.fridge-empty {
+  margin: 0 0 0.8rem;
+  color: var(--cream-muted);
+}
+.fridge-empty[hidden] { display: none !important; }
+.fridge-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.fridge-table th,
+.fridge-table td {
+  text-align: left;
+  vertical-align: baseline;
+  padding: 0.75rem 0.6rem 0.75rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.fridge-day {
+  width: 38%;
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--cream);
+  white-space: normal;
+}
+.fridge-line {
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 4.6vw, 1.9rem);
+  line-height: 1.25;
+  color: var(--cream);
+}
+.fridge-open {
+  font-family: var(--font-body);
+  font-style: italic;
+  font-weight: 400;
+  color: var(--cream-muted);
+}
+@media (max-width: 520px) {
+  .fridge-controls .toolbar-btn { flex: 1 1 calc(50% - 0.5rem); }
+  .fridge-day { width: 42%; font-size: 0.8rem; }
+}
+@media print {
+  .fridge-controls,
+  .fridge-page .meal-hero,
+  .fridge-page .meal-note { display: none !important; }
+  .fridge-page .meal-planner { max-width: none; padding: 0; }
+  .fridge-page .site-footer { margin-top: 12pt; }
+  .fridge-brand {
+    font-size: 13pt;
+    color: #3f4a32 !important;
+  }
+  .fridge-sheet h2 {
+    font-size: 22pt;
+    margin: 0 0 8pt;
+    color: #111 !important;
+  }
+  .fridge-table th,
+  .fridge-table td {
+    padding: 7pt 8pt 7pt 0;
+    border-bottom: 1.25pt solid #222;
+  }
+  .fridge-day {
+    width: 1.9in;
+    font-size: 12pt !important;
+    color: #111 !important;
+    white-space: nowrap;
+  }
+  .fridge-line {
+    font-size: 20pt !important;
+    line-height: 1.2 !important;
+    color: #111 !important;
+  }
+  .fridge-open {
+    color: #333 !important;
+  }
+  .fridge-table tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
