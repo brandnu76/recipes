@@ -59,6 +59,7 @@ SKIP = {
     "recipes.html",
     "copyright.html",
     "what-can-i-make.html",
+    "fridge-menu.html",
 }
 
 

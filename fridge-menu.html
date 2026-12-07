@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://carrolllowcountry.goatcounter.com; base-uri 'self'; form-action 'self';">
+  <title>Fridge menu — Carroll Lowcountry Table</title>
+  <meta name="description" content="Print this week's meals in big type, one line per day, from the meal calendar saved on this device.">
+  <meta property="og:title" content="Fridge menu — Carroll Lowcountry Table">
+  <meta property="og:description" content="A one-page fridge menu from the meal calendar saved on this device.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://brandnu76.github.io/recipes/logo.jpg">
+  <meta name="theme-color" content="#120f0d">
+  <meta name="color-scheme" content="dark">
+  <meta name="copyright" content="© 2026 Brandon Carroll">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="canonical" href="https://brandnu76.github.io/recipes/fridge-menu.html">
+</head>
+<body class="meal-page fridge-page">
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <a class="site-brand" href="index.html"><img class="site-logo" src="logo-mark.webp" width="46" height="46" alt="" decoding="async"><span class="site-brand-text"><span class="site-brand-name">Carroll</span><span class="site-brand-sub">Lowcountry Table</span></span></a>
+    <nav class="site-nav-row" aria-label="Site">
+      <a class="site-nav" href="recipes.html">All recipes</a>
+      <a class="site-nav" href="help.html">Help</a>
+    </nav>
+  </header>
+  <main class="page meal-planner fridge-app" id="main" data-fridge-app>
+    <div class="meal-hero no-print">
+      <h1>Fridge menu</h1>
+      <p>One line for each day, in type big enough to read from the fridge. It uses the meals and notes already on your meal calendar, dinners first.</p>
+      <p class="cal-device-note"><strong>Your calendar is saved on this device only.</strong> Printing or copying is how everyone else sees the week. Nothing is sent anywhere.</p>
+    </div>
+    <div class="fridge-controls no-print" role="group" aria-label="Choose a week">
+      <button type="button" class="toolbar-btn" data-fridge-prev>Previous week</button>
+      <button type="button" class="toolbar-btn" data-fridge-next>Next week</button>
+      <button type="button" class="toolbar-btn" data-fridge-today>This week</button>
+      <button type="button" class="toolbar-btn" data-fridge-print>Print menu</button>
+      <button type="button" class="toolbar-btn" data-fridge-copy>Copy week</button>
+    </div>
+    <p class="visually-hidden" role="status" aria-live="polite" data-fridge-status></p>
+    <article class="fridge-sheet" aria-labelledby="fridge-week">
+      <p class="fridge-brand">Carroll Lowcountry Table</p>
+      <h2 id="fridge-week" data-fridge-title>This week</h2>
+      <p class="fridge-empty no-print" data-fridge-empty hidden>Nothing planned this week. Add dinners on the meal calendar, then come back to print.</p>
+      <table class="fridge-table">
+        <caption class="visually-hidden" data-fridge-caption>Meals this week, one line per day</caption>
+        <tbody data-fridge-days></tbody>
+      </table>
+    </article>
+    <p class="meal-note no-print"><a href="calendar.html">Change the week on the meal calendar</a></p>
+  </main>
+  <footer class="site-footer">
+    <p class="footer-copy">© 2026 Brandon Carroll. All rights reserved.</p>
+    <p class="footer-links"><a href="help.html">How to use this site</a> · <a href="copyright.html">Copyright &amp; use</a> · Carroll Lowcountry Table</p>
+  </footer>
+  <script src="site.js" defer></script>
+  <script src="meal-calendar.js" defer></script>
+  <script src="fridge-menu.js" defer></script>
+  <script src="welcome-tip.js" defer></script>
+  <script data-goatcounter="https://carrolllowcountry.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
