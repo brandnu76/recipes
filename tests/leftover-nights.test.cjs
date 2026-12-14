@@ -128,7 +128,7 @@ test("calendar, help, and the service worker wire Use it up", () => {
   assert.doesNotMatch(js, /localStorage\.setItem/);
   assert.match(js, /clt-meal-calendar-v1/);
 
-  assert.match(sw, /CACHE = "carroll-lowcountry-v95"/);
+  assert.match(sw, /CACHE = "carroll-lowcountry-v96"/);
   assert.match(sw, /"\.\/leftover-nights\.js"/);
 
   assert.match(help, /Eat-by day/);

@@ -187,6 +187,7 @@ Import URL pattern after GitHub Pages:
 - [Strawberry Cheesecake Protein Fluff Cups](strawberry-cheesecake-protein-fluff-cups.html)
 - [Homemade Vanilla Extract](homemade-vanilla-extract.html)
 - [Vanilla Bean Paste](vanilla-bean-paste.html)
+- [Peanut Butter M&M's Ice Cream Cookie Sandwiches](peanut-butter-mms-ice-cream-cookie-sandwiches.html)
 ## Legal
 
 © 2026 Brandon Carroll. All rights reserved. See [copyright.html](copyright.html) and [COPYRIGHT.md](COPYRIGHT.md).

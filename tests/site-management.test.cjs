@@ -75,7 +75,7 @@ test("legacy one-shot write workflows are gone", () => {
 
 test("service worker cache is v95 and precaches self-hosted fonts", () => {
   const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
-  assert.match(sw, /CACHE = "carroll-lowcountry-v95"/);
+  assert.match(sw, /CACHE = "carroll-lowcountry-v96"/);
   assert.match(sw, /"\.\/made-log\.js"/);
   assert.match(sw, /\.\/week-template\.js/);
   assert.match(sw, /\.\/fonts\/source-sans-3-400-latin\.woff2/);

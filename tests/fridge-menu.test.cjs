@@ -96,7 +96,7 @@ test("page, help, home, calendar, and service worker wire the fridge menu", () =
   assert.doesNotMatch(js, /localStorage\.setItem/);
   assert.match(js, /window\.print/);
 
-  assert.match(sw, /CACHE = "carroll-lowcountry-v95"/);
+  assert.match(sw, /CACHE = "carroll-lowcountry-v96"/);
   assert.match(sw, /"\.\/fridge-menu\.html"/);
   assert.match(sw, /"\.\/fridge-menu\.js"/);
 
