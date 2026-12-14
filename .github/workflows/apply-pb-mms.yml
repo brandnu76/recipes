@@ -1,0 +1,28 @@
+name: apply-pb-mms
+# Temporary. Applies the publish bundle, commits, and removes itself.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'tmp-pb-mms-publish.bundle.b64'
+      - '.github/workflows/apply-pb-mms.yml'
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Apply bundle, commit, and clean up
+        run: |
+          set -euo pipefail
+          base64 -d tmp-pb-mms-publish.bundle.b64 > /tmp/pb.bundle
+          echo "03b792e69f1995da2803a044391036ed566d63a767ff31c5a13b469b98d5f2e8  /tmp/pb.bundle" | sha256sum -c -
+          git bundle verify /tmp/pb.bundle
+          git fetch /tmp/pb.bundle HEAD
+          git cherry-pick FETCH_HEAD
+          git rm -f tmp-pb-mms-publish.bundle.b64 .github/workflows/apply-pb-mms.yml
+          git -c user.name="brandnu76" -c user.email="bccarroll30@gmail.com" commit -m "Remove temporary publish bundle for peanut butter M&M's ice cream cookie sandwiches"
+          git push origin HEAD:main
