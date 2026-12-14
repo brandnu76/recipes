@@ -3165,3 +3165,28 @@ body.cook-mode .made-log { display: none !important; }
     page-break-inside: avoid;
   }
 }
+
+/* Leftover eat-by and Use it up on the Meal calendar (leftover-nights.js).
+   Appended Dec 2026. Eat-by lines sit under the meal; the card is interactive. */
+.left-by {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.92rem;
+  line-height: 1.35;
+  color: var(--cream);
+}
+.left-by.is-late { font-weight: 700; }
+.left-busy {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.9rem;
+  color: var(--cream-muted);
+}
+.left-plan { min-height: 2.75rem; }
+@media (max-width: 520px) {
+  .left-card .cal-entry-actions .toolbar-btn { flex: 1 1 100%; }
+}
+@media print {
+  .left-card { display: none !important; }
+  .left-by, .left-busy { color: #111 !important; }
+}

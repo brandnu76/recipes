@@ -1,5 +1,5 @@
 /* Carroll Lowcountry Table — offline cache for kitchen use on GitHub Pages */
-const CACHE = "carroll-lowcountry-v94";
+const CACHE = "carroll-lowcountry-v95";
 const SHELL = [
   "./",
   "./index.html",
@@ -24,6 +24,7 @@ const SHELL = [
   "./fridge-menu.js",
   "./shopping-list.js",
   "./week-template.js",
+  "./leftover-nights.js",
   "./what-can-i-make.html",
   "./have-finder.js",
   "./ingredients.json",

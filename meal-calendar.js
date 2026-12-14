@@ -147,6 +147,7 @@
 
   function entryRow(e, withDate) {
     const li = el("li", "cal-entry");
+    li.setAttribute("data-cal-id", e.id);
     li.appendChild(el("span", "cal-slot cal-chip-" + e.slot.toLowerCase(), e.slot));
     const body = el("span", "cal-entry-body");
     if (withDate) body.appendChild(el("span", "cal-entry-date", parseYmd(e.date).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })));

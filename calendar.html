@@ -32,7 +32,7 @@
   <main class="page meal-planner cal-app" id="main" data-cal-app>
     <div class="meal-hero">
       <h1>Meal calendar</h1>
-      <p>Pick a day, then add a recipe or a quick note like &ldquo;Leftovers.&rdquo; Tap <strong>Add to calendar</strong> on any recipe page to drop it on a date, or use the <strong>Week template</strong> to plan double batches and leftover nights in one go.</p>
+      <p>Pick a day, then add a recipe or a quick note like &ldquo;Leftovers.&rdquo; Tap <strong>Add to calendar</strong> on any recipe page to drop it on a date, or use the <strong>Week template</strong> to plan double batches and leftover nights in one go. A double batch shows the day those leftovers should be eaten by.</p>
       <p class="cal-device-note"><strong>Your calendar is saved on this device only.</strong> It doesn't sync between your phone, tablet and computer, and nothing is sent anywhere.</p>
       <p class="meal-note no-print"><a class="toolbar-btn" href="fridge-menu.html">Fridge menu</a> Print the week in big type, one line a day.</p>
     </div>
@@ -58,8 +58,13 @@
       <div class="wk-preview" data-wk-preview hidden></div>
       <p class="visually-hidden" role="status" aria-live="polite" data-wk-status></p>
     </section>
+    <section class="meal-card left-card" aria-labelledby="left-h" data-left-card hidden>
+      <h2 id="left-h">Use it up</h2>
+      <p class="meal-note">A double batch is best eaten within 4 days of cooking. These do not have a leftover night planned before that eat-by day. Planning one only changes the calendar on this device. It does not add anything to the shopping list.</p>
+      <ul class="cal-list" data-left-list></ul>
+    </section>
     <section class="meal-card cal-day-card" aria-labelledby="cal-day-h">
-      <h2 id="cal-day-h" data-cal-day-title></h2>
+      <h2 id="cal-day-h" data-cal-day-title tabindex="-1"></h2>
       <ul class="cal-list" data-cal-day-list></ul>
       <label for="cal-slot">Meal</label>
       <select id="cal-slot" data-cal-slot>
@@ -115,6 +120,7 @@
   <script src="meal-calendar.js" defer></script>
   <script src="shopping-list.js" defer></script>
   <script src="week-template.js" defer></script>
+  <script src="leftover-nights.js" defer></script>
   <script src="welcome-tip.js" defer></script>
   <script data-goatcounter="https://carrolllowcountry.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
